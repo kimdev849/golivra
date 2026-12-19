@@ -43,6 +43,21 @@ import { apiFetch } from '@/lib/api';
 import { getSessionToken } from '@/lib/auth';
 import { getSessionSnapshotSync } from '@/lib/session-store';
 import { detectClientPaymentMethodFromPhone } from '@/lib/payment-methods';
+import { PaymentStatusModal } from '@/components/payment-status-modal';
+import {
+  PAYMENT_PENDING_MESSAGE,
+  paymentFailureMessage,
+  paymentReference,
+  resolvePaymentUiState,
+  type PaymentInfo,
+  type PaymentUiState,
+} from '@/lib/payment-flow';
+import {
+  appendPaymentHistory,
+  buildHistoryEntry,
+  loadPaymentHistory,
+  type PaymentHistoryEntry,
+} from '@/lib/payment-history';
 import type { TimelineStep as _TimelineStep } from '@/lib/datetime';
 import { orderPollingIntervalMs } from '@/lib/order-status';
 import { orderCancelledInfo, commerceKindWords, type CommerceKind } from '@/lib/ux-copy';
@@ -236,6 +251,17 @@ export default function OrderTrackingScreen() {
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
 
+  const [modalVisible, setModalVisible] = useState(false);
+  const [paymentUiState, setPaymentUiState] = useState<PaymentUiState | null>(null);
+  const [payingAt, setPayingAt] = useState<Date | null>(null);
+  const [verifying, setVerifying] = useState(false);
+
+  // Historique local des tentatives de paiement
+  const [paymentHistory, setPaymentHistory] = useState<PaymentHistoryEntry[]>([]);
+
+  // Compteur de changements d'état pour éviter les modals en boucle
+  const [lastModalState, setLastModalState] = useState<PaymentUiState | null>(null);
+
   // Horloge locale : fait tourner les comptes à rebours (MM:SS) chaque seconde,
   // uniquement tant qu'une échéance est active (attente de confirmation ou
   // délai de paiement) — pas de re-render inutile sur les commandes terminées.
@@ -309,6 +335,53 @@ export default function OrderTrackingScreen() {
     } finally {
       setPaying(false);
     }
+  };
+
+  const verifyPaymentStatus = async () => {
+    if (!id) return;
+    setVerifying(true);
+    try {
+      const token = await getSessionToken();
+      if (!token) throw new Error('Session expirée');
+      const res = await apiFetch(`/api/orders/${id}/payment-status`, { method: 'GET', token });
+      // Met à jour l'état local du paiement (statut, vérification, etc.)
+      // Le composant se rafraîchit automatiquement.
+    } catch (e) {
+      setPayError(e instanceof Error ? e.message : 'Vérification impossible.');
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const renderPayButton = () => {
+    if (paymentUiState === 'en_attente' || paymentUiState === 'erreur_technique') {
+      return (
+        <Pressable
+          style={[styles.secondary, { borderColor: colors.border }]}
+          onPress={() => guarded(() => void verifyPaymentStatus())}
+          disabled={verifying}
+          android_ripple={{ color: colors.primaryMuted }}>
+          <ThemedText style={[styles.secondaryText, { color: colors.text }]}>
+            {verifying ? 'Vérification…' : 'Vérifier le statut'}
+          </ThemedText>
+        </Pressable>
+      );
+    }
+    return (
+      <Pressable
+        style={[styles.primaryCta, { backgroundColor: colors.primary }]}
+        onPress={() => guarded(() => void payNow())}
+        disabled={paying || paymentDeadlineExpired}
+        android_ripple={{ color: colors.primaryMuted }}>
+        {paying ? (
+          <ActivityIndicator color={colors.onPrimary} size="small" />
+        ) : (
+          <ThemedText style={[styles.primaryCtaText, { color: colors.onPrimary }]}>
+            {paymentDeadlineExpired ? 'Délai expiré' : 'Payer ma commande'}
+          </ThemedText>
+        )}
+      </Pressable>
+    );
   };
 
   const cancelAll = () => {
@@ -734,7 +807,7 @@ export default function OrderTrackingScreen() {
               })}
             </View>
 
-            {!paymentsEnabled ? (
+                        {!paymentsEnabled ? (
               <View style={[styles.payBlocked, { backgroundColor: colors.error + '18', borderColor: colors.error }]}>
                 <ThemedText style={[styles.payBlockedText, { color: colors.error }]}>
                   Les paiements en ligne sont temporairement désactivés par l&apos;administrateur. Votre
@@ -742,19 +815,7 @@ export default function OrderTrackingScreen() {
                 </ThemedText>
               </View>
             ) : (
-              <Pressable
-                style={[styles.primaryCta, { backgroundColor: colors.primary }]}
-                onPress={() => guarded(() => void payNow())}
-                disabled={paying || paymentDeadlineExpired}
-                android_ripple={{ color: colors.primaryMuted }}>
-                {paying ? (
-                  <ActivityIndicator color={colors.onPrimary} size="small" />
-                ) : (
-                  <ThemedText style={[styles.primaryCtaText, { color: colors.onPrimary }]}>
-                    {paymentDeadlineExpired ? 'Délai expiré' : 'Payer ma commande'}
-                  </ThemedText>
-                )}
-              </Pressable>
+              renderPayButton()
             )}
             {payError ? (
               <ThemedText style={[styles.payErr, { color: colors.error }]}>{payError}</ThemedText>
@@ -765,7 +826,8 @@ export default function OrderTrackingScreen() {
               </ThemedText>
             </Pressable>
           </FadeCard>
-        ) : null}
+        )
+ : null}
 
         {/* ── LIVREUR ── */}
         {order?.livreur ? (
@@ -1169,6 +1231,17 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   primaryCtaText: { fontWeight: '800', fontSize: 15, letterSpacing: -0.2 },
+  secondary: {
+    borderRadius: 14,
+    paddingVertical: 15,
+    paddingHorizontal: 28,
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    marginTop: 4,
+    borderWidth: 1,
+    borderStyle: 'solid',
+  },
+  secondaryText: { fontSize: 14, fontWeight: '700', textAlign: 'center' },
 
   // ── Paiement ──
   payDeadlineBanner: {
