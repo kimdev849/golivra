@@ -65,8 +65,7 @@ export function GuestLoginSheet({ visible, onLogin, onSignup, onDismiss }: Props
             styles.loginBtn,
             { opacity: pressed ? 0.92 : 1 },
           ]}
-          onPress={onLogin}
-          activeOpacity={0.9}>
+          onPress={onLogin}>
           <LinearGradient
             colors={[colors.primary, colors.primaryDeep]}
             start={{ x: 0, y: 0 }}
@@ -83,8 +82,7 @@ export function GuestLoginSheet({ visible, onLogin, onSignup, onDismiss }: Props
             styles.signupBtn,
             { borderColor: colors.border, opacity: pressed ? 0.92 : 1 },
           ]}
-          onPress={onSignup}
-          activeOpacity={0.9}>
+          onPress={onSignup}>
           <Text style={[styles.signupBtnText, { color: colors.primary }]}>
             Créer un compte gratuit
           </Text>

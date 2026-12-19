@@ -592,6 +592,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   cardHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  cardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
   statusDot: { width: 8, height: 8, borderRadius: 4 },
   refText: { fontSize: 13, fontWeight: '700', letterSpacing: -0.2 },
   priceText: { fontSize: 14, fontWeight: '800' },

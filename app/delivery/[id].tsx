@@ -93,6 +93,7 @@ type DeliveryDetails = {
     paye_at: string | null;
   } | null;
   distance_km: number | null;
+  eta?: { distance_km?: number | null; eta_minutes?: number | null } | null;
   timeline: { key: string; titre: string; date: string | null; type: 'fait' | 'encours' | 'afaire' }[];
 };
 
