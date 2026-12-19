@@ -193,7 +193,7 @@ const PremiumCard = memo(function PremiumCard({
         {/* Promo badge */}
         {pct ? (
           <View style={[styles.promoBadge, { backgroundColor: colors.error }]}>
-            <Text style={styles.promoBadgeTxt}>-{pct}%</Text>
+            <Text style={styles.promoBadgeTxt}>- {pct}%</Text>
           </View>
         ) : null}
         {/* Fav button */}
