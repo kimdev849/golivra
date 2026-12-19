@@ -41,6 +41,8 @@ import { useFeatureEnabled } from '@/hooks/use-feature-enabled';
 import { useGuardedCallback } from '@/hooks/use-guarded-callback';
 import { apiFetch } from '@/lib/api';
 import { getSessionToken } from '@/lib/auth';
+import { getSessionSnapshotSync } from '@/lib/session-store';
+import { detectClientPaymentMethodFromPhone } from '@/lib/payment-methods';
 import type { TimelineStep as _TimelineStep } from '@/lib/datetime';
 import { orderPollingIntervalMs } from '@/lib/order-status';
 import { orderCancelledInfo, commerceKindWords, type CommerceKind } from '@/lib/ux-copy';
@@ -227,7 +229,10 @@ export default function OrderTrackingScreen() {
 
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [payMethod, setPayMethod] = useState<'airtel' | 'mtn'>('airtel');
+  // Opérateur présélectionné depuis le numéro du compte (24206… MTN, 24205… Airtel).
+  const [payMethod, setPayMethod] = useState<'airtel' | 'mtn'>(() =>
+    detectClientPaymentMethodFromPhone(getSessionSnapshotSync()?.telephone) === 'mtn_money' ? 'mtn' : 'airtel',
+  );
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
 

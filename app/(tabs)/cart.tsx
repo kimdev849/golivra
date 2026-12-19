@@ -34,6 +34,8 @@ import type { EnterprisePublic, ProductPublic } from '@/lib/catalog';
 import { fetchEnterpriseById, fetchProductsForEnterprise } from '@/lib/catalog';
 import { apiFetch } from '@/lib/api';
 import { getSessionToken } from '@/lib/auth';
+import { getSessionSnapshotSync } from '@/lib/session-store';
+import { detectClientPaymentMethodFromPhone } from '@/lib/payment-methods';
 import {
   cartTotal,
   removeProductLineSync,
@@ -114,9 +116,10 @@ export default function CartScreen() {
   const [productById, setProductById] = useState<Record<string, ProductPublic>>({});
   const [enterpriseById, setEnterpriseById] = useState<Record<string, EnterprisePublic | null>>({});
   const [submitting, setSubmitting] = useState(false);
-  // Paiement Mobile Money par défaut (choisi au moment du paiement, après
-  // acceptation du commerce — le parcours ne débite rien à la commande).
-  const methodePaiement = 'airtel_money' as const;
+  // Paiement Mobile Money : opérateur déduit du numéro du compte (24206… MTN,
+  // 24205… Airtel). Le serveur applique la même règle et fait foi.
+  const methodePaiement =
+    detectClientPaymentMethodFromPhone(getSessionSnapshotSync()?.telephone) ?? 'airtel_money';
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<PromoValidation | null>(null);
   const [promoLoading, setPromoLoading] = useState(false);
