@@ -192,8 +192,8 @@ const PremiumCard = memo(function PremiumCard({
         )}
         {/* Promo badge */}
         {pct ? (
-          <View style={[styles.promoBadge, { backgroundColor: colors.error }]}>
-            <Text style={styles.promoBadgeTxt}>- {pct}%</Text>
+          <View style={[styles.promoBadge]}>
+            <Text style={styles.promoBadgeTxt}>-{pct}%</Text>
           </View>
         ) : null}
         {/* Fav button */}
@@ -1562,18 +1562,20 @@ const styles = StyleSheet.create({
 
   // Premium product card (2-col grid → 4-col on desktop)
   premiumCard: {
-    borderRadius: 16,
+    borderRadius: 18,
     overflow: 'hidden',
     shadowColor: '#0C3020',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 4,
     borderWidth: 1,
+    backgroundColor: '#FFFFFF',
   },
   premiumCardImg: {
     width: '100%',
-    aspectRatio: 4 / 3,
+    borderRadius: 14,
+    aspectRatio: 3 / 4,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -1584,45 +1586,48 @@ const styles = StyleSheet.create({
   },
   promoBadge: {
     position: 'absolute',
-    top: 8,
-    left: 8,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 6,
+    top: 6,
+    left: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: 'rgba(11, 107, 69, 0.9)',
   },
-  promoBadgeTxt: { color: '#FFF', fontSize: 10, fontWeight: '800' },
+  promoBadgeTxt: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
   favBtn: {
     position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    top: 6,
+    right: 6,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
     shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 2,
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
   },
   premiumCardBody: {
-    paddingHorizontal: 10,
-    paddingTop: 8,
-    paddingBottom: 12,
-    gap: 4,
-    minHeight: 62,
-  },
-  premiumCardBodyDesktop: {
     paddingHorizontal: 12,
     paddingTop: 10,
-    paddingBottom: 12,
-    gap: 4,
+    paddingBottom: 14,
+    gap: 6,
+    minHeight: 72,
+  },
+  premiumCardBodyDesktop: {
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 14,
+    gap: 6,
   },
   premiumCardName: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
-    letterSpacing: -0.1,
+    letterSpacing: -0.2,
+    lineHeight: 18,
   },
   premiumCardMeta: {
     flexDirection: 'row',
@@ -1630,11 +1635,11 @@ const styles = StyleSheet.create({
     gap: 4,
     flexWrap: 'wrap',
   },
-  premiumCardVendor: { fontSize: 11, fontWeight: '500' },
+  premiumCardVendor: { fontSize: 12, fontWeight: '600' },
   premiumCardAvatar: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: '#E5E7EB',
   },
   premiumCardPriceRow: {
@@ -1644,15 +1649,15 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   premiumCardPrice: {
-    fontSize: 13,
+    fontSize: 16,
     fontWeight: '800',
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
   },
   premiumCardPriceDesktop: {
-    fontSize: 14,
+    fontSize: 18,
   },
   premiumCardOldPrice: {
-    fontSize: 11,
+    fontSize: 12,
     textDecorationLine: 'line-through',
   },
 

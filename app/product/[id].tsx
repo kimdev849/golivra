@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
   heroWrap: { position: 'relative', maxHeight: 340, overflow: 'hidden' },
   // Hero compact (4:3, hauteur max 340) : l'image prend la place d'un beau
   // bandeau, pas quasiment tout l'écran comme le carré pleine largeur.
-  heroImg: { width: '100%', aspectRatio: 4 / 3, maxHeight: 340, backgroundColor: '#eee' },
+  heroImg: { width: '100%', aspectRatio: 4 / 3, maxHeight: 360, backgroundColor: '#F4F6F5' },
   heroEmpty: { alignItems: 'center', justifyContent: 'center' },
   heroTop: {
     position: 'absolute',
@@ -769,9 +769,9 @@ const styles = StyleSheet.create({
   thumbImg: { width: '100%', height: '100%' },
   body: { padding: 16, gap: 16 },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  title: { fontSize: 18, fontWeight: '800', letterSpacing: -0.2, lineHeight: 24 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
-  price: { fontSize: 19, fontWeight: '800' },
+  title: { fontSize: 20, fontWeight: '800', letterSpacing: -0.3, lineHeight: 26 },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  price: { fontSize: 24, fontWeight: '800', letterSpacing: -0.5 },
   oldPrice: { fontSize: 14, textDecorationLine: 'line-through' },
   promoChip: {
     paddingHorizontal: 6,
@@ -901,10 +901,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderRadius: 14,
-    paddingVertical: 14,
+    borderRadius: 16,
+    paddingVertical: 16,
+    shadowColor: '#0B6B45',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  addBtnTxt: { fontSize: 15, fontWeight: '800' },
+  addBtnTxt: { fontSize: 16, fontWeight: '800', letterSpacing: -0.2 },
 });
 
 function ProductDetailSkeleton({ colors }: { colors: ReturnType<typeof useAppColors> }) {
